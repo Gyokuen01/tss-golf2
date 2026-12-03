@@ -1,15 +1,14 @@
 import{readFileSync,readdirSync,writeFileSync,mkdirSync}from'node:fs';
 const X=e=>{throw e};
 let w=[],j=0,g=new Map();
-const RE=/\s*(?:(\d+(?:\.\d+)?)|("(?:[^"]|"")*")|(\$?[A-Z]\$?\d+(?::\$?[A-Z]\$?\d+)?)|([A-Za-z]\w*)|(<>|<=|>=|[-+*/^&=<>%(),]))/g;
-const tk=s=>[...s.matchAll(RE)].map(m=>m[0].trim());
+const RE=/(?:\d*\.?\d+|"[^"]*"|\$?[A-Z]\$?\d+(?::\$?[A-Z]\$?\d+)?|[A-Za-z]\w*|<>|<=|>=|[-+*/^&=<>%(),])/g;
+const tk=s=>s.match(RE);
 const cr=s=>({c:s.charCodeAt(0)-64,r:+s.slice(1)});
 function z(c,r){
 let x=g.get(r*32+c);
 if(!x)return null;
 if(x.s==1)return x.m;
-if(x.s==2)X(x.m);
-if(x.s==3)X('#CIRC!');
+if(x.s>1)X(x.s==2?x.m:'#CIRC!');
 x.s=3;
 let W=w,J=j;
 try{w=tk(x.t);j=0;x.m=U(e(0));x.s=1}catch(y){x.s=2;x.m=y[0]=='#'?y:'#VALUE!'}
@@ -67,15 +66,13 @@ const G=v=>{v=N(v);return v?-v:0};
 const P=v=>Math.trunc(N(v));
 function op(o,a,b){
 if(o=='&')return T(a)+T(b);
-if(o=='='||o=='<>'||o=='<'||o=='>'||o=='<='||o=='>='){
+if(PR[o]==1){
 let c=C(a,b);
 return{'=':c==0,'<>':c!=0,'<':c<0,'>':c>0,'<=':c<=0,'>=':c>=0}[o];
 }
 let x=N(a),y=N(b);
-if(o=='+')return F(x+y);
-if(o=='-')return F(x-y);
-if(o=='*')return F(x*y);
-if(o=='/'){if(!y)X('#DIV/0!');return F(x/y)}
+if(o=='/'&&!y)X('#DIV/0!');
+if(o!='^')return F(o=='+'?x+y:o=='-'?x-y:o=='*'?x*y:x/y);
 if(!x)return y?y<0?X('#DIV/0!'):0:X('#NUM!');
 let p=x**y;
 return isNaN(p)?X('#NUM!'):F(p);
@@ -172,7 +169,6 @@ let d=new Date(E0+n*864e5);
 return[d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()][k];
 }
 const W=a=>{let c=B(a[0]());return U(c?a[1]():a.length>2?a[2]():false)};
-const CC={IF:'23',VLOOKUP:'34',INDEX:'23',MATCH:'23',DATE:'33',LEFT:'12',RIGHT:'12',LEN:'11',YEAR:'11',MONTH:'11',DAY:'11'};
 const D={SUM:a=>H(a,0),AVERAGE:a=>H(a,1),MIN:a=>H(a,2),MAX:a=>H(a,3),COUNT:O,CONCAT:A,VLOOKUP:L,INDEX:I,MATCH:M,DATE:E,LEFT:a=>Q(a,1),RIGHT:a=>Q(a,0),LEN:a=>T(a[0]()).length,YEAR:a=>Z(a,0),MONTH:a=>Z(a,1),DAY:a=>Z(a,2),IF:W};
 const PR={'=':1,'<>':1,'<':1,'>':1,'<=':1,'>=':1,'&':2,'+':3,'-':3,'*':4,'/':4,'^':5};
 function sp(){
@@ -206,7 +202,7 @@ return l;
 function d(){
 let t=w[j++];
 if(!t)X('#VALUE!');
-if(t[0]=='"')return t.slice(1,-1).replaceAll('""','"');
+if(t[0]=='"')return t.slice(1,-1);
 if(t[0]>='0'&&t[0]<='9')return+t;
 if(/^\$?[A-Z]\$?\d/.test(t)){
 let s=t.replaceAll('$',''),z=s.split(':'),a=cr(z[0]),b=cr(z[1]||z[0]);
@@ -222,8 +218,6 @@ z.push(()=>{let o=j;j=s;try{return e(0)}finally{j=o}});
 if(w[j]==',')j++;
 }
 j++;
-let c=CC[t];
-if(c&&(z.length<+c[0]||z.length>+c[1]))X('#VALUE!');
 let h=D[t];
 if(!h)X('#NAME?');
 return h(z);
