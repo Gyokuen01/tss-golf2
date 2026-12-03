@@ -27,9 +27,7 @@ return v;
 }
 function N(v){
 v=U(v);
-if(typeof v=='number')return v;
-if(v==null)return 0;
-if(typeof v=='boolean')return v?1:0;
+if(typeof v!='string')return typeof v=='number'?v:v==null?0:v?1:0;
 let t=v.trim(),p=t.endsWith('%');
 if(p)t=t.slice(0,-1);
 let n=+t;
@@ -183,7 +181,7 @@ return s;
 }
 function e(p){
 let a=0,b=0;
-while(w[j]=='-'||w[j]=='+'){if(w[j++]=='-')a++;else b=1}
+while(w[j]=='-'||w[j]=='+')w[j++]=='-'?a++:b=1;
 let l=d();
 if(a)l=a%2?G(l):N(l);
 else if(b)l=U(l);
@@ -235,7 +233,7 @@ for(let line of txt.split('\n')){
 if(!line)continue;
 let[ref,ct]=line.split('\t');
 let x={c:ref.charCodeAt(0)-64,r:+ref.slice(1),k:ref,s:ct[0]=='='?0:1,m:0,t:ct[0]=='='?ct.slice(1):''};
-if(x.s)x.m=ct[0]=="'"?ct.slice(1):ct=='TRUE'?true:ct=='FALSE'?false:/^-?\d+(\.\d+)?$/.test(ct)?+ct:ct;
+if(x.s)x.m=ct[0]=="'"?ct.slice(1):ct=='TRUE'?true:ct=='FALSE'?false:isNaN(+ct)?ct:+ct;
 g.set(x.r*32+x.c,x);
 }
 let out='';
